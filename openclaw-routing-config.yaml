@@ -1,0 +1,34 @@
+version: 1
+orchestrator:
+  provider: cloud-orchestrator
+  model: openai/gpt-4.1-mini
+  timeout_seconds: 45
+  retries: 1
+providers:
+  cloud-orchestrator:
+    type: openai
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: CLOUD_API_KEY
+    models:
+      - openai/gpt-4.1-mini
+  worker_primary:
+    type: openai-compatible
+    base_url: http://10.42.42.40:11434/v1
+    api_key: ollama
+    models:
+      - gemma4:12b
+      - qwen3-coder:30b
+  worker_fallback:
+    type: openai-compatible
+    base_url: http://127.0.0.1:11434/v1
+    api_key: ollama
+    models:
+      - qwen2.5:1.5b
+routing:
+  default_worker: worker_primary
+  fallback_worker: worker_fallback
+  timeout_seconds: 30
+  retry_on_timeout: true
+  local_execution_tasks:
+    primary: worker_primary
+    fallback: worker_fallback
